@@ -13,11 +13,11 @@
     --text-muted: #9496a8;
     --input-bg: rgba(255, 255, 255, 0.05);
     --option-bg: #0b0c10;
-    --bg-gradient-start: rgba(29, 38, 113, 0.4);
-    --bg-gradient-end: rgba(11, 12, 16, 1);
+    --bg-gradient-start: rgba(29, 38, 113, 0.6);
+    --bg-gradient-end: rgba(11, 12, 16, 0.85);
     --badge-bg: rgba(255, 255, 255, 0.1);
     --insights-bg: rgba(0, 0, 0, 0.2);
-    --progress-bg: rgba(255,255,255,0.05);
+    --progress-bg: rgba(255, 255, 255, 0.05);
 }
 
 [data-theme="light"] {
@@ -33,11 +33,11 @@
     --text-muted: #5a647d;
     --input-bg: rgba(255, 255, 255, 0.8);
     --option-bg: #ffffff;
-    --bg-gradient-start: rgba(161, 196, 253, 0.6);
-    --bg-gradient-end: rgba(194, 233, 251, 0.8);
+    --bg-gradient-start: rgba(161, 196, 253, 0.7);
+    --bg-gradient-end: rgba(194, 233, 251, 0.9);
     --badge-bg: rgba(0, 0, 0, 0.06);
     --insights-bg: rgba(255, 255, 255, 0.5);
-    --progress-bg: rgba(0,0,0,0.05);
+    --progress-bg: rgba(0, 0, 0, 0.05);
 }
 
 * {
@@ -58,22 +58,24 @@ body {
     overflow-x: hidden;
 }
 
-/* Background Animation */
+/* Background Image */
 .ambient-background {
     position: fixed;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle at 50% 50%, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 50%);
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('IPL_Trophy.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     z-index: -1;
-    animation: rotateBg 30s linear infinite;
-    transition: background 0.5s ease;
+    opacity: 0.3;
+    transition: opacity 0.5s ease;
 }
 
-@keyframes rotateBg {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+[data-theme="light"] .ambient-background {
+    opacity: 0.15;
 }
 
 .dashboard {
@@ -124,7 +126,8 @@ header {
     padding: 0 6px;
 }
 
-.slider .sun, .slider .moon {
+.slider .sun,
+.slider .moon {
     font-size: 14px;
     z-index: 1;
 }
@@ -147,7 +150,7 @@ header {
     box-shadow: 0 0 10px var(--primary-glow);
 }
 
-input:checked + .slider:before {
+input:checked+.slider:before {
     transform: translateX(29px);
 }
 
@@ -179,6 +182,7 @@ header p {
     .grid-container {
         grid-template-columns: 1fr;
     }
+
     .theme-switch-wrapper {
         position: static;
         transform: none;
@@ -230,7 +234,8 @@ label {
     font-weight: 600;
 }
 
-input, select {
+input,
+select {
     background: var(--input-bg);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
@@ -241,7 +246,8 @@ input, select {
     transition: all 0.3s;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
     border-color: var(--primary);
     box-shadow: 0 0 10px var(--primary-glow);
     background: var(--card-bg);
