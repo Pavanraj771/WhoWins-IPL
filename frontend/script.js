@@ -1,3 +1,24 @@
+// Theme Toggle Logic
+const toggleSwitch = document.getElementById('checkbox');
+const currentTheme = localStorage.getItem('theme');
+
+if (currentTheme) {
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    if (currentTheme === 'light') {
+        toggleSwitch.checked = true;
+    }
+}
+
+toggleSwitch.addEventListener('change', function(e) {
+    if (e.target.checked) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+    } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+    }
+});
+
 document.getElementById('prediction-form').addEventListener('submit', async function(e) {
     e.preventDefault();
 
@@ -66,7 +87,7 @@ function updateDashboard(data) {
             progressStartValue++;
             progressValue.textContent = `${progressStartValue}%`;
             // 3.6 degrees = 1%
-            circularProgress.style.background = `conic-gradient(var(--primary) ${progressStartValue * 3.6}deg, rgba(255,255,255,0.05) 0deg)`;
+            circularProgress.style.background = `conic-gradient(var(--primary) ${progressStartValue * 3.6}deg, var(--progress-bg) 0deg)`;
         }
     }, speed);
 
