@@ -20,12 +20,19 @@ app.add_middleware(
 base_dir = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(base_dir, 'model.pkl')
 
-# Load the trained model
+# Load the trained models
 pipe = None
+pipe_pre_match = None
 try:
     pipe = pickle.load(open(model_path, 'rb'))
 except Exception as e:
-    print("Model not found. Please ensure you ran train_model.py first!")
+    print("Live Match Model not found.")
+
+try:
+    pre_match_model_path = os.path.join(base_dir, 'pre_match_model.pkl')
+    pipe_pre_match = pickle.load(open(pre_match_model_path, 'rb'))
+except Exception as e:
+    print("Pre-match model not found.")
 
 class MatchInput(BaseModel):
     batting_team: str
@@ -102,5 +109,50 @@ def predict_win(match: MatchInput):
             "crr": round(crr, 2),
             "rrr": round(rrr, 2)
         },
+        "explanations": explanation
+    }
+
+class PreMatchInput(BaseModel):
+    team1: str
+    team2: str
+    city: str
+    toss_winner: str
+    toss_decision: str
+
+@app.post("/predict_pre_match")
+def predict_pre_match(match: PreMatchInput):
+    if pipe_pre_match is None:
+        return {"error": "Pre-match model not trained yet."}
+        
+    input_df = pd.DataFrame([{
+        'team1': match.team1,
+        'team2': match.team2,
+        'city': match.city,
+        'toss_winner': match.toss_winner,
+        'toss_decision': match.toss_decision
+    }])
+    
+    result = pipe_pre_match.predict_proba(input_df)
+    team2_prob = result[0][0] # 0 = team2 wins
+    team1_prob = result[0][1] # 1 = team1 wins
+    
+    explanation = []
+    if match.toss_decision == 'field':
+        explanation.append(f"{match.toss_winner} chose to bowl first. Chasing teams historically have a slight advantage in T20s.")
+    else:
+        explanation.append(f"{match.toss_winner} chose to bat first. Scoreboard pressure will be crucial.")
+        
+    if team1_prob > 0.6:
+        explanation.append(f"Historical stats heavily favor {match.team1} in these conditions.")
+    elif team2_prob > 0.6:
+        explanation.append(f"Historical stats heavily favor {match.team2} in these conditions.")
+    else:
+        explanation.append("This is projected to be a highly competitive, evenly matched game!")
+
+    return {
+        "team1": match.team1,
+        "team2": match.team2,
+        "team1_probability": round(team1_prob * 100, 1),
+        "team2_probability": round(team2_prob * 100, 1),
         "explanations": explanation
     }

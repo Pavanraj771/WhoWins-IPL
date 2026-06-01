@@ -133,3 +133,56 @@ print(f"Model Accuracy: {acc * 100:.2f}%")
 model_path = os.path.join(base_dir, 'model.pkl')
 pickle.dump(pipe, open(model_path, 'wb'))
 print(f"Success! Model saved to: {model_path}")
+
+# ==========================================
+# PRE-MATCH PREDICTION MODEL TRAINING
+# ==========================================
+print("\n--- Training Pre-Match Model ---")
+pre_matches = pd.read_csv(matches_path)
+
+# Apply mappings
+for col in ['team1', 'team2', 'winner', 'toss_winner']:
+    if col in pre_matches.columns:
+        pre_matches[col] = pre_matches[col].replace(team_mapping)
+
+pre_matches = pre_matches[pre_matches['team1'].isin(teams)]
+pre_matches = pre_matches[pre_matches['team2'].isin(teams)]
+pre_matches = pre_matches[pre_matches['method'] != 'D/L']
+
+# Clean NA
+pre_matches.dropna(subset=['city', 'winner', 'toss_winner', 'toss_decision'], inplace=True)
+
+# Target: 1 if team1 wins, else 0 (team2 wins)
+pre_matches['target'] = (pre_matches['winner'] == pre_matches['team1']).astype(int)
+
+final_pre_df = pre_matches[['team1', 'team2', 'city', 'toss_winner', 'toss_decision', 'target']]
+
+print("Preparing pre-match data...")
+X_pre = final_pre_df.drop('target', axis=1)
+y_pre = final_pre_df['target']
+
+X_train_p, X_test_p, y_train_p, y_test_p = train_test_split(X_pre, y_pre, test_size=0.2, random_state=42)
+
+try:
+    ohe_pre = OneHotEncoder(sparse_output=False, drop='first', handle_unknown='ignore')
+except TypeError:
+    ohe_pre = OneHotEncoder(sparse=False, drop='first', handle_unknown='ignore')
+
+trf_pre = ColumnTransformer([
+    ('trf', ohe_pre, ['team1', 'team2', 'city', 'toss_winner', 'toss_decision'])
+], remainder='passthrough')
+
+pipe_pre = Pipeline(steps=[
+    ('step1', trf_pre),
+    ('step2', RandomForestClassifier(n_estimators=100, random_state=42))
+])
+
+print("Training Pre-Match Random Forest Model...")
+pipe_pre.fit(X_train_p, y_train_p)
+
+acc_pre = accuracy_score(y_test_p, pipe_pre.predict(X_test_p))
+print(f"Pre-Match Model Accuracy: {acc_pre * 100:.2f}%")
+
+pre_model_path = os.path.join(base_dir, 'pre_match_model.pkl')
+pickle.dump(pipe_pre, open(pre_model_path, 'wb'))
+print(f"Success! Pre-match model saved to: {pre_model_path}")

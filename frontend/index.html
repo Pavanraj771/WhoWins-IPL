@@ -21,14 +21,19 @@
                 </label>
             </div>
             <h1>Who Wins <span class="gradient-text">IPL</span></h1>
-            <p>Live Match Win Probability Engine</p>
+            <p>Predictor Engine powered by AI</p>
         </header>
 
         <div class="grid-container">
             <!-- Left Column: User Input -->
             <div class="glass-card">
-                <h2>Match Situation</h2>
-                <form id="prediction-form">
+                <div class="tabs">
+                    <button class="tab-btn active" id="tab-live" onclick="switchTab('live')">🔴 Live Chase</button>
+                    <button class="tab-btn" id="tab-pre" onclick="switchTab('pre')">🕒 Pre-Match</button>
+                </div>
+                
+                <!-- LIVE MATCH FORM -->
+                <form id="live-form" class="form-section">
                     <div class="input-group">
                         <label>Batting Team (Chasing)</label>
                         <select id="batting_team" required>
@@ -63,7 +68,19 @@
 
                     <div class="input-group">
                         <label>Host City</label>
-                        <input type="text" id="city" placeholder="e.g. Mumbai, Bangalore" value="Mumbai" required>
+                        <select id="city" required>
+                            <option value="Ahmedabad">Ahmedabad</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Chandigarh">Chandigarh</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Jaipur">Jaipur</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Lucknow">Lucknow</option>
+                            <option value="Mumbai" selected>Mumbai</option>
+                            <option value="Pune">Pune</option>
+                        </select>
                     </div>
 
                     <div class="row-2">
@@ -88,18 +105,90 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="glow-button">Analyze Live Match</button>
+                    <button type="submit" id="live-btn" class="glow-button">Predict Live Match</button>
                 </form>
+
+                <!-- PRE-MATCH FORM -->
+                <form id="pre-form" class="form-section" style="display: none;">
+                    <div class="input-group">
+                        <label>Team 1</label>
+                        <select id="pre_team1" required>
+                            <option value="Chennai Super Kings">Chennai Super Kings</option>
+                            <option value="Delhi Capitals">Delhi Capitals</option>
+                            <option value="Gujarat Titans">Gujarat Titans</option>
+                            <option value="Kolkata Knight Riders">Kolkata Knight Riders</option>
+                            <option value="Lucknow Super Giants">Lucknow Super Giants</option>
+                            <option value="Mumbai Indians">Mumbai Indians</option>
+                            <option value="Punjab Kings">Punjab Kings</option>
+                            <option value="Rajasthan Royals">Rajasthan Royals</option>
+                            <option value="Royal Challengers Bengaluru">Royal Challengers Bengaluru</option>
+                            <option value="Sunrisers Hyderabad">Sunrisers Hyderabad</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Team 2</label>
+                        <select id="pre_team2" required>
+                            <option value="Mumbai Indians">Mumbai Indians</option>
+                            <option value="Chennai Super Kings">Chennai Super Kings</option>
+                            <option value="Delhi Capitals">Delhi Capitals</option>
+                            <option value="Gujarat Titans">Gujarat Titans</option>
+                            <option value="Kolkata Knight Riders">Kolkata Knight Riders</option>
+                            <option value="Lucknow Super Giants">Lucknow Super Giants</option>
+                            <option value="Punjab Kings">Punjab Kings</option>
+                            <option value="Rajasthan Royals">Rajasthan Royals</option>
+                            <option value="Royal Challengers Bengaluru">Royal Challengers Bengaluru</option>
+                            <option value="Sunrisers Hyderabad">Sunrisers Hyderabad</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Host City</label>
+                        <select id="pre_city" required>
+                            <option value="Ahmedabad">Ahmedabad</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Chandigarh">Chandigarh</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Jaipur">Jaipur</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Lucknow">Lucknow</option>
+                            <option value="Mumbai" selected>Mumbai</option>
+                            <option value="Pune">Pune</option>
+                        </select>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label>Toss Winner</label>
+                            <select id="pre_toss_winner" required>
+                                <option value="Chennai Super Kings">Chennai Super Kings</option>
+                                <option value="Mumbai Indians">Mumbai Indians</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Decision</label>
+                            <select id="pre_toss_decision" required>
+                                <option value="field">Field First</option>
+                                <option value="bat">Bat First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="pre-btn" class="glow-button">Predict Pre-Match</button>
+                </form>
+
             </div>
 
             <!-- Right Column: AI Output -->
             <div class="glass-card output-panel">
-                <h2>AI Prediction</h2>
+                <h2 id="prediction-title">Live Prediction</h2>
                 
                 <div class="teams-versus">
-                    <div class="team-badge" id="display-batting">Team A</div>
+                    <div class="team-badge" id="display-team1">Team A</div>
                     <div class="vs-text">VS</div>
-                    <div class="team-badge dim" id="display-bowling">Team B</div>
+                    <div class="team-badge dim" id="display-team2">Team B</div>
                 </div>
 
                 <!-- Circular Progress Bar -->
@@ -108,12 +197,12 @@
                         <div class="progress-value" id="progress-value">--%</div>
                     </div>
                 </div>
-                <p class="win-label">Chances of Winning</p>
+                <p class="win-label" id="win-label-text">Chances of Winning (Team A)</p>
 
                 <!-- Explainability Section -->
                 <div class="ai-insights">
                     <h3>🧠 AI Match Insights</h3>
-                    <div class="stats-ribbon">
+                    <div class="stats-ribbon" id="live-stats-ribbon">
                         <div class="stat-pill">
                             <span>Req. Rate (RRR)</span>
                             <strong id="disp-rrr">--</strong>
@@ -130,6 +219,6 @@
             </div>
         </div>
     </div>
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
 </body>
 </html>

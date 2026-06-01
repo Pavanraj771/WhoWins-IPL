@@ -414,3 +414,33 @@ option {
     font-size: 1.5rem;
     line-height: 0.8;
 }
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 15px;
+}
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+.tab-btn:hover {
+    background: rgba(255,255,255,0.05);
+}
+.tab-btn.active {
+    background: linear-gradient(90deg, var(--primary), var(--primary-alt));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 15px var(--primary-glow);
+}
